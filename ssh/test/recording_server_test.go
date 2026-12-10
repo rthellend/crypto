@@ -212,15 +212,17 @@ func (test *serverTest) run(t *testing.T, write bool) {
 }
 
 // removeUnusedPubKeyAuthAlgos removes the public key authentication
-// algorithms that the OpenSSH client never uses: it doesn't implement the
-// ML-DSA algorithms, and WebAuthn signatures are only produced by web
-// browsers. They are not advertised in the ext-info message, which is part
-// of the recorded flows, so that the flows don't need to be re-recorded when
-// such algorithms are added.
+// algorithms that the OpenSSH client used for the recordings never uses: it
+// doesn't implement the ML-DSA algorithms nor sk-ecdsa-sha2-nistp384, and
+// WebAuthn signatures are only produced by web browsers. They are not
+// advertised in the ext-info message, which is part of the recorded flows,
+// so that the flows don't need to be re-recorded when such algorithms are
+// added.
 func removeUnusedPubKeyAuthAlgos(algos []string) []string {
 	return slices.DeleteFunc(algos, func(algo string) bool {
 		switch algo {
-		case ssh.KeyAlgoMLDSA44, ssh.KeyAlgoMLDSA65, ssh.KeyAlgoMLDSA87, ssh.KeyAlgoMLDSA44Ed25519, ssh.SigAlgoWebAuthnSKECDSA256:
+		case ssh.KeyAlgoMLDSA44, ssh.KeyAlgoMLDSA65, ssh.KeyAlgoMLDSA87, ssh.KeyAlgoMLDSA44Ed25519,
+			ssh.SigAlgoWebAuthnSKECDSA256, ssh.KeyAlgoSKECDSA384, ssh.SigAlgoWebAuthnSKECDSA384:
 			return true
 		}
 		return false

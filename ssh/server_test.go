@@ -1246,20 +1246,17 @@ func (s *skTestSigner) Sign(r io.Reader, data []byte) (*Signature, error) {
 			base64.RawURLEncoding.EncodeToString(data), origin)
 		return signWebAuthnSK(r, s.priv, s.application, data, s.flags, origin, clientData, "")
 	}
-	h := sha256.New()
-	h.Write([]byte(s.application))
-	appDigest := h.Sum(nil)
-	h.Reset()
-	h.Write(data)
-	dataDigest := h.Sum(nil)
+	params := skECDSATestParams(s.priv.Curve)
+	appDigest := sha256.Sum256([]byte(s.application))
+	dataDigest := sha256.Sum256(data)
 	var counter uint32 = 1
 	blob := struct {
 		ApplicationDigest []byte `ssh:"rest"`
 		Flags             byte
 		Counter           uint32
 		MessageDigest     []byte `ssh:"rest"`
-	}{appDigest, s.flags, counter, dataDigest}
-	h.Reset()
+	}{appDigest[:], s.flags, counter, dataDigest[:]}
+	h := params.hash.New()
 	h.Write(Marshal(blob))
 	digest := h.Sum(nil)
 	x, y, err := ecdsa.Sign(r, s.priv, digest)
@@ -1267,7 +1264,7 @@ func (s *skTestSigner) Sign(r io.Reader, data []byte) (*Signature, error) {
 		return nil, err
 	}
 	return &Signature{
-		Format: KeyAlgoSKECDSA256,
+		Format: params.skFormat,
 		Blob:   Marshal(struct{ R, S *big.Int }{x, y}),
 		Rest: Marshal(struct {
 			Flags   byte
@@ -1282,7 +1279,15 @@ func (s *skTestSigner) Sign(r io.Reader, data []byte) (*Signature, error) {
 // and (via cert) the cert-level route. It also confirms that non-SK
 // clients are unaffected by the new code path.
 func TestServerAuthSKUserPresence(t *testing.T) {
-	userKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	for _, curve := range skECDSATestCurves {
+		t.Run(curve.Params().Name, func(t *testing.T) {
+			testServerAuthSKUserPresence(t, curve)
+		})
+	}
+}
+
+func testServerAuthSKUserPresence(t *testing.T, curve elliptic.Curve) {
+	userKey, err := ecdsa.GenerateKey(curve, rand.Reader)
 	if err != nil {
 		t.Fatal(err)
 	}

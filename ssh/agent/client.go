@@ -846,6 +846,7 @@ var certKeyAlgoNames = map[string]string{
 	ssh.CertAlgoECDSA384v01:    ssh.KeyAlgoECDSA384,
 	ssh.CertAlgoECDSA521v01:    ssh.KeyAlgoECDSA521,
 	ssh.CertAlgoSKECDSA256v01:  ssh.KeyAlgoSKECDSA256,
+	ssh.CertAlgoSKECDSA384v01:  ssh.KeyAlgoSKECDSA384,
 	ssh.CertAlgoED25519v01:     ssh.KeyAlgoED25519,
 	ssh.CertAlgoSKED25519v01:   ssh.KeyAlgoSKED25519,
 	ssh.CertAlgoMLDSA44v01Go:   ssh.KeyAlgoMLDSA44,

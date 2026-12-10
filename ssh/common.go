@@ -206,6 +206,8 @@ var (
 		KeyAlgoSKED25519,
 		KeyAlgoSKECDSA256,
 		SigAlgoWebAuthnSKECDSA256,
+		KeyAlgoSKECDSA384,
+		SigAlgoWebAuthnSKECDSA384,
 		KeyAlgoECDSA256,
 		KeyAlgoECDSA384,
 		KeyAlgoECDSA521,
@@ -221,6 +223,8 @@ var (
 		KeyAlgoSKED25519,
 		KeyAlgoSKECDSA256,
 		SigAlgoWebAuthnSKECDSA256,
+		KeyAlgoSKECDSA384,
+		SigAlgoWebAuthnSKECDSA384,
 		KeyAlgoECDSA256,
 		KeyAlgoECDSA384,
 		KeyAlgoECDSA521,
@@ -288,7 +292,10 @@ func hashFunc(format string) (crypto.Hash, error) {
 	switch format {
 	case KeyAlgoRSASHA256, KeyAlgoECDSA256, KeyAlgoSKED25519, KeyAlgoSKECDSA256, SigAlgoWebAuthnSKECDSA256:
 		return crypto.SHA256, nil
-	case KeyAlgoECDSA384:
+	case KeyAlgoECDSA384, KeyAlgoSKECDSA384, SigAlgoWebAuthnSKECDSA384:
+		// For the SK algorithms, this is the hash used by the ECDSA
+		// signature over the authenticator data. The application and
+		// message digests in the authenticator data always use SHA-256.
 		return crypto.SHA384, nil
 	case KeyAlgoRSASHA512, KeyAlgoECDSA521:
 		return crypto.SHA512, nil
@@ -359,12 +366,14 @@ func keyFormatForAlgorithm(sigAlgo string) string {
 		return KeyAlgoRSA
 	case CertAlgoRSAv01, CertAlgoRSASHA256v01, CertAlgoRSASHA512v01:
 		return CertAlgoRSAv01
-	// SigAlgoWebAuthnSKECDSA256 signatures are only verified, never
-	// produced, by this package. The algorithm is deliberately not returned
-	// by algorithmsForKeyFormat, since a generic AlgorithmSigner for an SK key
+	// WebAuthn signatures are only verified, never produced, by this
+	// package. The algorithms are deliberately not returned by
+	// algorithmsForKeyFormat, since a generic AlgorithmSigner for an SK key
 	// can't be assumed to produce WebAuthn signatures.
 	case KeyAlgoSKECDSA256, SigAlgoWebAuthnSKECDSA256:
 		return KeyAlgoSKECDSA256
+	case KeyAlgoSKECDSA384, SigAlgoWebAuthnSKECDSA384:
+		return KeyAlgoSKECDSA384
 	case KeyAlgoED25519,
 		KeyAlgoSKED25519,
 		KeyAlgoECDSA256,
@@ -374,6 +383,7 @@ func keyFormatForAlgorithm(sigAlgo string) string {
 		CertAlgoECDSA384v01,
 		CertAlgoECDSA521v01,
 		CertAlgoSKECDSA256v01,
+		CertAlgoSKECDSA384v01,
 		CertAlgoED25519v01,
 		CertAlgoSKED25519v01:
 		return sigAlgo

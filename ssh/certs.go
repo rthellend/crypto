@@ -30,6 +30,7 @@ const (
 	CertAlgoECDSA384v01    = "ecdsa-sha2-nistp384-cert-v01@openssh.com"
 	CertAlgoECDSA521v01    = "ecdsa-sha2-nistp521-cert-v01@openssh.com"
 	CertAlgoSKECDSA256v01  = "sk-ecdsa-sha2-nistp256-cert-v01@openssh.com"
+	CertAlgoSKECDSA384v01  = "sk-ecdsa-sha2-nistp384-cert-v01@openssh.com"
 	CertAlgoED25519v01     = "ssh-ed25519-cert-v01@openssh.com"
 	CertAlgoSKED25519v01   = "sk-ssh-ed25519-cert-v01@openssh.com"
 
@@ -534,6 +535,7 @@ var certKeyAlgoNames = map[string]string{
 	CertAlgoECDSA384v01:    KeyAlgoECDSA384,
 	CertAlgoECDSA521v01:    KeyAlgoECDSA521,
 	CertAlgoSKECDSA256v01:  KeyAlgoSKECDSA256,
+	CertAlgoSKECDSA384v01:  KeyAlgoSKECDSA384,
 	CertAlgoED25519v01:     KeyAlgoED25519,
 	CertAlgoSKED25519v01:   KeyAlgoSKED25519,
 	CertAlgoMLDSA44v01Go:   KeyAlgoMLDSA44,
@@ -634,7 +636,9 @@ func parseSignatureBody(in []byte) (out *Signature, rest []byte, ok bool) {
 	}
 
 	switch out.Format {
-	case KeyAlgoSKECDSA256, SigAlgoWebAuthnSKECDSA256, CertAlgoSKECDSA256v01, KeyAlgoSKED25519, CertAlgoSKED25519v01:
+	case KeyAlgoSKECDSA256, SigAlgoWebAuthnSKECDSA256, CertAlgoSKECDSA256v01,
+		KeyAlgoSKECDSA384, SigAlgoWebAuthnSKECDSA384, CertAlgoSKECDSA384v01,
+		KeyAlgoSKED25519, CertAlgoSKED25519v01:
 		out.Rest = in
 		return out, nil, ok
 	}
